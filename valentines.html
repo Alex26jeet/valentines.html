@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Valentine Proposal 💘</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg1:#120015;
+  --bg2:#000;
+  --card:rgba(255,255,255,0.08);
+  --accent:#b400ff;
+}
+
+body{
+  margin:0;
+  height:100vh;
+  background:radial-gradient(circle,var(--bg1),var(--bg2));
+  font-family:monospace;
+  overflow:hidden;
+  color:white;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+}
+
+.card{
+  background:var(--card);
+  backdrop-filter:blur(12px);
+  padding:30px;
+  border-radius:25px;
+  width:min(380px,90vw);
+  text-align:center;
+  box-shadow:0 0 80px rgba(255,0,255,0.6);
+}
+
+button{
+  padding:12px 26px;
+  border-radius:30px;
+  border:none;
+  font-size:16px;
+  cursor:pointer;
+  margin:8px;
+  transition:transform .2s;
+}
+
+#playBtn{
+  background:transparent;
+  color:#ff9dff;
+  border:2px solid #b400ff;
+  font-size:14px;
+}
+#playBtn:hover{background:#b400ff;color:white}
+
+#yes{
+  background:var(--accent);
+  color:white;
+  animation:bounce 1s infinite alternate;
+}
+#yes:hover{transform:scale(1.1) rotate(-2deg)}
+@keyframes bounce{to{transform:translateY(-5px)}}
+
+#no{
+  background:#333;
+  color:white;
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  transition:left .4s ease, top .4s ease;
+  z-index:10;
+}
+
+/* HEARTS */
+.pixel-heart{
+  position:absolute;
+  background:red;
+  clip-path:polygon(
+    50% 0%,61% 11%,75% 11%,88% 22%,88% 36%,
+    75% 50%,50% 80%,25% 50%,12% 36%,12% 22%,
+    25% 11%,39% 11%
+  );
+  pointer-events:none;
+}
+
+/* PETALS */
+.petal{
+  position:absolute;
+  border-radius:50%;
+  pointer-events:none;
+  background:radial-gradient(circle,pink 40%,transparent 100%);
+  mix-blend-mode:screen;
+}
+.lavender{
+  background:radial-gradient(circle,#b19cd9 40%,transparent 100%);
+}
+
+/* CONFETTI */
+.confetti{
+  position:absolute;
+  width:6px;
+  height:6px;
+  border-radius:2px;
+  animation:fall 2s linear forwards;
+}
+@keyframes fall{
+  to{transform:translateY(100vh) rotate(360deg);opacity:0}
+}
+
+#letter{display:none;padding:30px;max-width:600px;text-align:center}
+.song{font-size:13px;opacity:.7}
+.hint{font-size:12px;opacity:.6}
+</style>
+</head>
+
+<body>
+
+<audio id="bgMusic" loop>
+  <source src="https://image2url.com/r2/default/audio/1769950088715-35d15bfa-faf5-47df-9f02-82e60d0455db.mp3" type="audio/mpeg">
+</audio>
+
+<div class="card" id="card">
+  <h1>HEY YOU 😏💖</h1>
+  <p>I have something I’ve been meaning to ask you…</p>
+  <p>Will you make me the happiest person alive and say YES? 💘</p>
+
+  <p class="hint">🔊 Tap play for the full experience</p>
+  <button id="playBtn">🎵 Play Our Song</button>
+
+  <button id="yes">YES 💘</button>
+  <div class="song">🎵 Pee Loon — Emraan Hashmi</div>
+</div>
+
+<button id="no">NO</button>
+
+<div id="letter">
+  <h1>💌 A Love Letter</h1>
+  <p id="text"></p>
+</div>
+
+<script>
+/* MUSIC */
+const music=document.getElementById("bgMusic");
+const playBtn=document.getElementById("playBtn");
+playBtn.onclick=()=>{
+  if(!music.paused) return;
+  music.volume=0;
+  music.play().then(()=>{
+    playBtn.style.display="none";
+    let v=0;
+    const f=setInterval(()=>{
+      v+=.01; music.volume=Math.min(v,.45);
+      if(v>=.45) clearInterval(f);
+    },50);
+  });
+};
+
+/* FLOATING HEARTS */
+function heart(){
+  const h=document.createElement("div");
+  h.className="pixel-heart";
+  const s=10+Math.random()*14;
+  h.style.width=h.style.height=s+"px";
+  h.style.left=Math.random()*innerWidth+"px";
+  h.style.top=innerHeight+"px";
+  document.body.appendChild(h);
+  const d=4000+Math.random()*2000;
+  const drift=Math.random()*200-100;
+  let st=null;
+  function a(t){
+    if(!st) st=t;
+    const p=(t-st)/d;
+    if(p<1){
+      h.style.top=innerHeight-p*(innerHeight+100)+"px";
+      h.style.left=parseFloat(h.style.left)+drift*.002+"px";
+      h.style.opacity=1-p;
+      requestAnimationFrame(a);
+    } else h.remove();
+  }
+  requestAnimationFrame(a);
+}
+setInterval(()=>{for(let i=0;i<3;i++) heart()},120);
+
+/* PETALS */
+function petal(type){
+  const p=document.createElement("div");
+  p.className="petal"+(type==="lavender"?" lavender":"");
+  const s=12+Math.random()*10;
+  p.style.width=p.style.height=s+"px";
+  p.style.left=Math.random()*innerWidth+"px";
+  p.style.top=innerHeight+"px";
+  document.body.appendChild(p);
+  let sc=0, tg=.8+Math.random()*.4;
+  const d=5000+Math.random()*2000;
+  const drift=Math.random()*100-50;
+  let st=null;
+  function a(t){
+    if(!st) st=t;
+    const pgr=(t-st)/d;
+    if(pgr<1){
+      sc+=(tg-sc)*.03;
+      p.style.transform=`scale(${sc})`;
+      p.style.top=innerHeight-pgr*(innerHeight+100)+"px";
+      p.style.left=parseFloat(p.style.left)+drift*.002+"px";
+      p.style.opacity=1-pgr;
+      requestAnimationFrame(a);
+    } else p.remove();
+  }
+  requestAnimationFrame(a);
+}
+setInterval(()=>petal(Math.random()>.5?"rose":"lavender"),300);
+
+/* NO BUTTON */
+const noBtn=document.getElementById("no");
+function moveNo(){
+  const pad=20;
+  noBtn.style.left=Math.random()*(innerWidth-noBtn.offsetWidth-pad)+pad+"px";
+  noBtn.style.top=Math.random()*(innerHeight-noBtn.offsetHeight-pad)+pad+"px";
+}
+noBtn.onmouseenter=moveNo;
+noBtn.ontouchstart=moveNo;
+
+/* YES CLICK */
+const letterText=`Pee Loon plays softly…
+And suddenly everything feels slower.
+
+Every smile.
+Every glance.
+Every moment.
+
+If love had a soundtrack,
+this would be it.
+
+And if love had a choice,
+it would always choose you.`;
+
+document.getElementById("yes").onclick=()=>{
+  card.style.display="none";
+  noBtn.style.display="none";
+  letter.style.display="block";
+  let i=0, el=text;
+  const t=setInterval(()=>{
+    el.innerHTML+=letterText[i++];
+    if(i>=letterText.length) clearInterval(t);
+  },40);
+};
+</script>
+
+</body>
+</html>
